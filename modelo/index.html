@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Frequência da Abundância · Aprenda a manifestar riqueza</title>
+<meta name="description" content="Uma jornada de 21 dias com meditações guiadas e exercícios para alinhar o que você pensa, sente e faz com a prosperidade.">
+<meta name="theme-color" content="#0b0716">
+<style>
+  @font-face { font-family: "Montserrat"; src: url("fonts/montserrat-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Cormorant"; src: url("fonts/cormorant.woff2") format("woff2"); font-style: normal; font-weight: 300 700; font-display: swap; }
+  @font-face { font-family: "Cormorant"; src: url("fonts/cormorant-italic.woff2") format("woff2"); font-style: italic; font-weight: 300 700; font-display: swap; }
+  :root { --noite: #0b0716; --noite-2: #140c26; --ouro: #f5cf6b; --ouro-2: #c9962b; --creme: #fff6dc; --texto: rgba(255,246,220,.82); --linha: rgba(245,207,107,.22); }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--noite); color: var(--creme); font-family: "Montserrat", system-ui, sans-serif; font-weight: 300; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  img { max-width: 100%; display: block; }
+  a { color: inherit; }
+
+  /* céu de fundo fixo */
+  .ceu { position: fixed; inset: 0; z-index: -2; background: url("img/abertura-1.jpg") center / cover no-repeat; }
+  .ceu::after { content: ""; position: absolute; inset: 0; background:
+      radial-gradient(50% 35% at 50% 18%, rgba(245,207,107,.22), transparent 70%),
+      radial-gradient(60% 50% at 85% 70%, rgba(120,70,200,.28), transparent 70%),
+      linear-gradient(180deg, rgba(11,7,22,.55) 0%, rgba(11,7,22,.82) 45%, rgba(11,7,22,.95) 100%); }
+  .estrelas { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+  .estrelas span { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; animation: brilha ease-in-out infinite; }
+  @keyframes brilha { 0%, 100% { opacity: .15; } 50% { opacity: .95; } }
+
+  .wrap { width: min(1080px, 100% - 40px); margin: 0 auto; }
+  section { padding: clamp(64px, 9vw, 110px) 0; position: relative; }
+  .selo { display: inline-block; font-size: 11px; font-weight: 400; letter-spacing: .32em; text-transform: uppercase; color: var(--ouro); }
+  h1, h2 { font-family: "Cormorant", Georgia, serif; font-weight: 500; line-height: 1.05; margin: 0; color: var(--creme); letter-spacing: -.005em; }
+  h2 { font-size: clamp(34px, 5vw, 52px); }
+  h1 em, h2 em { font-style: italic; color: var(--ouro); }
+  .lead { font-size: clamp(16px, 1.6vw, 18px); color: var(--texto); max-width: 620px; }
+
+  /* topo */
+  .topo { padding: 20px 0; text-align: center; font-family: "Cormorant", Georgia, serif; font-style: italic; font-size: 22px; color: var(--ouro); letter-spacing: .02em; }
+
+  /* hero */
+  .hero { padding-top: 12px; text-align: center; }
+  .hero h1 { font-size: clamp(36px, 6.2vw, 68px); max-width: 900px; margin: 18px auto 0; }
+  .hero .lead { margin: 18px auto 0; }
+  .video { margin: 36px auto 0; width: min(380px, 100%); aspect-ratio: 9 / 16; border-radius: 26px; overflow: hidden; position: relative;
+           box-shadow: 0 0 0 1px var(--linha), 0 30px 90px rgba(0,0,0,.6), 0 0 120px rgba(245,207,107,.18); background: #000; }
+  .video iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .dica { margin-top: 14px; font-size: 13px; color: rgba(255,246,220,.6); }
+
+  .cta { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 58px; padding: 0 34px; border-radius: 99px; text-decoration: none;
+         font-weight: 500; font-size: 17px; color: #1a1205; background: linear-gradient(135deg, var(--ouro-2), var(--ouro) 55%, #ffe9ad);
+         box-shadow: 0 10px 40px rgba(245,207,107,.35); transition: transform .2s ease, box-shadow .2s ease; }
+  .cta:hover { transform: translateY(-2px); box-shadow: 0 14px 50px rgba(245,207,107,.5); }
+  .cta:focus-visible { outline: 2px solid var(--creme); outline-offset: 4px; }
+  .sob-cta { margin-top: 12px; font-size: 13px; color: rgba(255,246,220,.62); }
+  .bloco-cta { margin-top: 34px; text-align: center; }
+
+  /* cards de dor */
+  .grade { display: grid; gap: 18px; grid-template-columns: repeat(3, 1fr); margin-top: 40px; }
+  .card { padding: 28px 26px; border-radius: 22px; background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.025)); border: 1px solid var(--linha); backdrop-filter: blur(10px); }
+  .card .ic { font-size: 26px; }
+  .card h3 { margin: 14px 0 8px; font-weight: 500; font-size: 18px; color: var(--creme); }
+  .card p { margin: 0; color: var(--texto); font-size: 15px; }
+
+  /* pilares */
+  .pilares { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(28px, 5vw, 64px); align-items: center; }
+  .pilares .foto { border-radius: 26px; overflow: hidden; aspect-ratio: 4 / 5; border: 1px solid var(--linha); box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+  .pilares .foto img { width: 100%; height: 100%; object-fit: cover; }
+  .lista { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 18px; }
+  .lista li { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start; }
+  .lista .n { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-family: "Cormorant", serif; font-style: italic; font-size: 22px; color: #1a1205; background: linear-gradient(135deg, var(--ouro-2), var(--ouro)); }
+  .lista b { display: block; font-weight: 500; color: var(--creme); }
+  .lista span { color: var(--texto); font-size: 15px; }
+
+  /* semanas */
+  .semanas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 40px; counter-reset: s; }
+  .semana { padding: 26px; border-radius: 22px; border: 1px solid var(--linha); background: rgba(20,12,38,.6); position: relative; overflow: hidden; }
+  .semana::before { counter-increment: s; content: "0" counter(s); position: absolute; right: 16px; top: 4px; font-family: "Cormorant", serif; font-style: italic; font-size: 64px; color: rgba(245,207,107,.12); }
+  .semana small { color: var(--ouro); letter-spacing: .2em; text-transform: uppercase; font-size: 11px; }
+  .semana h3 { margin: 8px 0 6px; font-weight: 500; font-size: 19px; }
+  .semana p { margin: 0; color: var(--texto); font-size: 15px; }
+
+  /* oferta */
+  .oferta { max-width: 640px; margin: 0 auto; text-align: center; padding: clamp(32px, 5vw, 52px); border-radius: 30px;
+            background: radial-gradient(80% 60% at 50% 0%, rgba(245,207,107,.18), transparent 70%), rgba(20,12,38,.75);
+            border: 1px solid rgba(245,207,107,.4); box-shadow: 0 30px 100px rgba(0,0,0,.5); }
+  .oferta ul { list-style: none; padding: 0; margin: 26px 0 30px; text-align: left; display: grid; gap: 12px; }
+  .oferta li { padding-left: 30px; position: relative; color: var(--texto); }
+  .oferta li::before { content: "✦"; position: absolute; left: 0; color: var(--ouro); }
+  .garantia { display: flex; gap: 18px; align-items: center; max-width: 640px; margin: 28px auto 0; padding: 22px 24px; border-radius: 22px; border: 1px dashed var(--linha); }
+  .garantia .selo-g { flex: none; width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; text-align: center; font-size: 11px; line-height: 1.1; font-weight: 500; color: #1a1205; background: radial-gradient(circle at 35% 30%, #fff3cf, var(--ouro) 45%, var(--ouro-2)); }
+  .garantia p { margin: 0; color: var(--texto); font-size: 15px; }
+
+  /* faq */
+  .faq { max-width: 760px; margin: 36px auto 0; }
+  details { border-bottom: 1px solid var(--linha); padding: 18px 0; }
+  summary { cursor: pointer; list-style: none; font-weight: 500; display: flex; justify-content: space-between; gap: 16px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; color: var(--ouro); font-size: 22px; line-height: 1; transition: transform .25s; }
+  details[open] summary::after { transform: rotate(45deg); }
+  details p { margin: 12px 0 0; color: var(--texto); }
+
+  footer { padding: 40px 0 60px; text-align: center; font-size: 12px; color: rgba(255,246,220,.5); border-top: 1px solid var(--linha); }
+  footer nav { display: flex; gap: 18px; justify-content: center; margin-bottom: 14px; }
+
+  .revela { opacity: 0; transform: translateY(18px); transition: opacity .8s ease, transform .8s ease; }
+  .revela.on { opacity: 1; transform: none; }
+
+  @media (max-width: 860px) {
+    .grade, .semanas { grid-template-columns: 1fr; }
+    .pilares { grid-template-columns: 1fr; }
+    .pilares .foto { aspect-ratio: 4 / 3; }
+  }
+  @media (max-width: 520px) {
+    .wrap { width: calc(100% - 32px); }
+    .video { border-radius: 22px; }
+    .cta { width: 100%; padding: 0 20px; }
+    .garantia { flex-direction: column; text-align: center; }
+  }
+  @media (prefers-reduced-motion: reduce) { .estrelas span { animation: none; } .revela { opacity: 1; transform: none; transition: none; } }
+</style>
+</head>
+<body>
+<div class="ceu" aria-hidden="true"></div>
+<div class="estrelas" id="estrelas" aria-hidden="true"></div>
+
+<div class="topo">Frequência da Abundância</div>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <span class="selo">✦ Jornada de 21 dias ✦</span>
+      <h1>Aprenda a <em>manifestar riqueza</em>, sair das dívidas e se tornar uma pessoa <em>próspera</em></h1>
+      <p class="lead">Assista ao vídeo abaixo. Ele foi feito para conversar com você.</p>
+      <div class="video"><iframe src="video.html" title="Vídeo: Frequência da Abundância" allow="autoplay; fullscreen" loading="eager"></iframe></div>
+      <p class="dica">Ative o som e responda às perguntas do vídeo</p>
+      <div class="bloco-cta">
+        <a class="cta" href="#oferta">Quero entrar na frequência</a>
+        <p class="sob-cta">Acesso imediato · Garantia de 7 dias</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap" style="text-align:center">
+      <span class="selo revela">Talvez você se reconheça</span>
+      <h2 class="revela" style="margin-top:14px">O que está no caminho da <em>sua riqueza</em>?</h2>
+      <div class="grade">
+        <div class="card revela"><div class="ic">🔒</div><h3>Você trava com dinheiro</h3><p>Pede abundância, mas no dia a dia vive com medo de faltar. E cada decisão acaba nascendo desse medo.</p></div>
+        <div class="card revela"><div class="ic">🌀</div><h3>Você pede e nada acontece</h3><p>Já leu, já mentalizou, já escreveu metas. Mas pensamento, sentimento e ação continuam indo para lados diferentes.</p></div>
+        <div class="card revela"><div class="ic">😔</div><h3>Você não se sente merecedora</h3><p>Lá no fundo, uma voz antiga diz que riqueza é para os outros. Enquanto ela fala mais alto, nada muda.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap pilares">
+      <div class="foto revela"><img src="img/final-1.jpg" alt="Mulher meditando envolta em luz dourada" loading="lazy"></div>
+      <div>
+        <span class="selo revela">O método</span>
+        <h2 class="revela" style="margin-top:14px">A <em>Frequência da Abundância</em></h2>
+        <p class="lead revela" style="margin-top:16px">Manifestar não é só pedir. É alinhar três coisas, um pouco todos os dias, até que a prosperidade vire o seu jeito natural de viver.</p>
+        <ul class="lista">
+          <li class="revela"><span class="n">1</span><div><b>Pensar</b><span>Meditações guiadas para trocar as crenças de falta por pensamentos de abundância.</span></div></li>
+          <li class="revela"><span class="n">2</span><div><b>Sentir</b><span>Exercícios de merecimento para você se sentir digna de prosperar, de verdade.</span></div></li>
+          <li class="revela"><span class="n">3</span><div><b>Agir</b><span>Pequenas decisões diárias com o seu dinheiro, para a mudança sair da mente e chegar na vida.</span></div></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap" style="text-align:center">
+      <span class="selo revela">Como funciona</span>
+      <h2 class="revela" style="margin-top:14px">Uma meditação e um exercício <em>por dia</em></h2>
+      <div class="semanas" style="text-align:left">
+        <div class="semana revela"><small>Semana 1</small><h3>Limpar</h3><p>Você identifica e solta as crenças antigas sobre dinheiro que travam a sua prosperidade.</p></div>
+        <div class="semana revela"><small>Semana 2</small><h3>Alinhar</h3><p>Você treina a mente e as emoções para vibrar em abundância, não em escassez.</p></div>
+        <div class="semana revela"><small>Semana 3</small><h3>Agir</h3><p>Você coloca a nova frequência em prática, com atitudes simples e conscientes com o dinheiro.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="oferta">
+    <div class="wrap">
+      <div class="oferta revela">
+        <span class="selo">Sua jornada</span>
+        <h2 style="margin-top:12px">Frequência da <em>Abundância</em></h2>
+        <ul>
+          <li>21 meditações guiadas, de 10 a 15 minutos</li>
+          <li>21 exercícios práticos de merecimento e ação</li>
+          <li>Diário da prosperidade para acompanhar a sua evolução</li>
+          <li>Áudios para ouvir quando e onde quiser</li>
+          <li>Acesso imediato pelo celular ou computador</li>
+        </ul>
+        <a class="cta" id="comprar" href="#">Quero entrar na frequência</a>
+        <p class="sob-cta">Pagamento seguro · Pix ou cartão</p>
+      </div>
+      <div class="garantia revela">
+        <div class="selo-g">7 dias<br>de garantia</div>
+        <p><b style="font-weight:500;color:var(--creme)">Risco zero para você.</b> Se em até 7 dias sentir que a jornada não é para você, devolvemos todo o seu dinheiro. Basta pedir.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2 class="revela" style="text-align:center">Perguntas <em>frequentes</em></h2>
+      <div class="faq">
+        <details class="revela"><summary>Preciso já saber meditar?</summary><p>Não. As meditações são guiadas do começo ao fim, com linguagem simples. Basta dar play e seguir.</p></details>
+        <details class="revela"><summary>Quanto tempo por dia vou precisar?</summary><p>Entre 15 e 20 minutos: uma meditação e um exercício. Você pode fazer no horário que preferir.</p></details>
+        <details class="revela"><summary>Isso garante que eu vou ganhar dinheiro?</summary><p>Não. A jornada trabalha a sua mentalidade, suas emoções e suas atitudes com o dinheiro. Os resultados dependem da sua dedicação e da sua realidade.</p></details>
+        <details class="revela"><summary>Como recebo o acesso?</summary><p>Logo após a confirmação do pagamento, você recebe o acesso no seu e-mail.</p></details>
+      </div>
+      <div class="bloco-cta revela"><a class="cta" href="#oferta">Começar minha jornada</a></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <nav><a href="#">Termos de uso</a><a href="#">Privacidade</a><a href="#">Contato</a></nav>
+    <p>Este produto não garante ganhos financeiros. Os resultados variam de pessoa para pessoa e dependem da dedicação de cada um.</p>
+  </div>
+</footer>
+
+<script src="cenas.js"></script>
+<script>
+  // botão de compra = mesmo checkout do vídeo, levando as UTMs
+  const url = new URL(window.VSL.checkout);
+  new URLSearchParams(location.search).forEach((v, k) => url.searchParams.set(k, v));
+  document.getElementById("comprar").href = url.toString();
+
+  // estrelas (posições fixas, sem aleatório a cada carga)
+  const ceu = document.getElementById("estrelas");
+  for (let i = 0; i < 70; i++) {
+    const s = document.createElement("span");
+    s.style.left = (i * 61 % 100) + "%"; s.style.top = (i * 37 % 100) + "%";
+    s.style.animationDuration = (2.5 + (i % 5)) + "s"; s.style.animationDelay = (-(i * .7) % 5) + "s";
+    if (i % 7 === 0) { s.style.width = s.style.height = "3px"; s.style.background = "#ffe7a3"; }
+    ceu.appendChild(s);
+  }
+  // seções aparecendo ao rolar
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("on"); io.unobserve(e.target); } }), { threshold: .15 });
+  document.querySelectorAll(".revela").forEach((el) => io.observe(el));
+</script>
+</body>
+</html>

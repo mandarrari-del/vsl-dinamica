@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vídeo</title>
+<style>
+  @font-face { font-family: "Montserrat"; src: url("fonts/montserrat-latin.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Cormorant"; src: url("fonts/cormorant-italic.woff2") format("woff2"); font-style: italic; font-weight: 300 700; font-display: swap; }
+  :root { --verde: #3fa35b; --amarelo: #ffd84d; --vidro: rgba(14,16,12,.62); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #0b0c0a; font-family: "Montserrat", system-ui, -apple-system, sans-serif; color: #fff; }
+  body { display: grid; place-items: center; }
+  .tela { position: relative; width: min(100vw, calc(100dvh * 9 / 16)); aspect-ratio: 9 / 16; max-height: 100dvh; overflow: hidden; background: #000; }
+  @media (min-width: 700px) { .tela { border-radius: 22px; box-shadow: 0 30px 80px rgba(0,0,0,.5); max-height: 94dvh; } }
+
+  .img { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; transition: opacity .9s ease; will-change: transform, opacity; }
+  .img.on { opacity: 1; animation: kb var(--dur, 6s) linear forwards; }
+  @keyframes kb { from { transform: scale(1.04) translate(0, 0); } to { transform: scale(1.16) translate(-2%, -2%); } }
+  .img.alt.on { animation-name: kb2; }
+  @keyframes kb2 { from { transform: scale(1.16) translate(2%, 1%); } to { transform: scale(1.04) translate(0, 0); } }
+  .sombra { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 45%, rgba(0,0,0,.82) 100%); pointer-events: none; }
+
+  .barra { position: absolute; top: 0; left: 0; right: 0; height: 4px; background: rgba(255,255,255,.18); z-index: 5; }
+  .barra i { display: block; height: 100%; width: 0; background: var(--amarelo); transition: width .3s linear; }
+
+  .legenda { position: absolute; left: 7%; right: 7%; bottom: 13%; text-align: center; font-weight: 400; font-size: clamp(20px, 5.6vw, 29px); line-height: 1.25; letter-spacing: 0; text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 2px 18px rgba(0,0,0,.75); z-index: 4; min-height: 2.5em; }
+  .legenda span { opacity: .55; transition: opacity .12s, color .12s; }
+  .legenda span.dita { opacity: 1; }
+  .legenda span.agora { opacity: 1; color: var(--amarelo); }
+  .legenda .nm { color: var(--amarelo); opacity: 1; }
+
+  .painel { position: absolute; inset: 0; z-index: 8; display: grid; place-items: end center; padding: 0 6% 14%; opacity: 0; pointer-events: none; transition: opacity .35s ease; }
+  .painel.on { opacity: 1; pointer-events: auto; }
+  .card { width: 100%; background: var(--vidro); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,.14); border-radius: 22px; padding: 20px; transform: translateY(14px); transition: transform .4s cubic-bezier(.2,.8,.2,1); }
+  .painel.on .card { transform: none; }
+  .card h2 { margin: 0 0 14px; font-size: 21px; font-weight: 500; line-height: 1.2; }
+  .card input { width: 100%; font: inherit; font-size: 18px; padding: 15px 16px; border-radius: 14px; border: 0; background: #fff; color: #111; }
+  .btn { display: block; width: 100%; margin-top: 12px; font: inherit; font-size: 17px; font-weight: 500; padding: 16px; border: 0; border-radius: 14px; background: var(--verde); color: var(--btxt, #fff); cursor: pointer; text-align: center; text-decoration: none; transition: transform .15s; }
+  .btn:active { transform: scale(.97); }
+  .opc { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; text-align: left; margin-top: 10px; font-family: "Montserrat", system-ui, sans-serif; font-size: clamp(15px, 4.2vw, 17px); font-weight: 400; line-height: 1.25; padding: 14px 16px; touch-action: manipulation; border-radius: 14px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.1); color: #fff; cursor: pointer; transition: background .2s, transform .15s; }
+  .opc:hover, .opc:focus-visible { background: rgba(255,255,255,.2); outline: none; }
+  .opc:active { transform: scale(.98); }
+  .cta { animation: pulsa 1.6s ease-in-out infinite; }
+  @keyframes pulsa { 50% { transform: scale(1.035); } }
+
+  .capa { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; text-align: center; }
+  .capa .fundo { position: absolute; inset: -4%; background: center / cover no-repeat; animation: respira 14s ease-in-out infinite alternate; }
+  @keyframes respira { from { transform: scale(1); } to { transform: scale(1.09); } }
+  .capa::before { content: ""; position: absolute; inset: 0; z-index: 1; background: radial-gradient(60% 40% at 50% 46%, rgba(245,207,107,.28), rgba(0,0,0,0) 70%), linear-gradient(180deg, rgba(5,4,12,.55) 0%, rgba(5,4,12,.25) 40%, rgba(5,4,12,.85) 100%); }
+  .capa > *:not(.fundo) { position: relative; z-index: 2; }
+  .capa .selo { position: absolute; top: 7%; left: 0; right: 0; font-size: 11px; font-weight: 400; letter-spacing: .32em; text-transform: uppercase; color: rgba(255,240,205,.85); }
+  .play { position: relative; width: 104px; height: 104px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 30px;
+          background: radial-gradient(circle at 35% 30%, #fff3cf 0%, #f5cf6b 38%, #c9962b 100%);
+          box-shadow: 0 0 40px rgba(245,207,107,.65), 0 0 90px rgba(245,207,107,.35), inset 0 -6px 14px rgba(120,80,10,.45); transition: transform .3s ease; }
+  .capa:hover .play { transform: scale(1.06); }
+  .play::before, .play i { content: ""; position: absolute; inset: -14px; border-radius: 50%; border: 1px solid rgba(245,207,107,.55); animation: onda 2.8s ease-out infinite; }
+  .play i { animation-delay: 1.4s; }
+  @keyframes onda { from { transform: scale(.85); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+  .play::after { content: ""; width: 0; height: 0; border-left: 28px solid #2a1c04; border-top: 17px solid transparent; border-bottom: 17px solid transparent; margin-left: 8px; }
+  .capa h1 { margin: 0; padding: 0 9%; font-family: "Cormorant", Georgia, serif; font-style: italic; font-weight: 500; font-size: clamp(30px, 8.6vw, 42px); line-height: 1.05; color: #fff6dc; text-shadow: 0 2px 20px rgba(0,0,0,.6); }
+  .capa p { margin: 12px 0 0; font-size: 13px; font-weight: 300; letter-spacing: .06em; color: rgba(255,255,255,.8); }
+  .capa .som { position: absolute; bottom: 7%; left: 50%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 99px; font-size: 12px; font-weight: 400; color: #fff; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); backdrop-filter: blur(8px); white-space: nowrap; }
+  .capa .som svg { width: 16px; height: 16px; }
+  .poeira { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+  .poeira span { position: absolute; bottom: -10px; width: 3px; height: 3px; border-radius: 50%; background: #ffe7a3; box-shadow: 0 0 8px 2px rgba(255,215,120,.7); animation: sobe linear infinite; opacity: 0; }
+  @keyframes sobe { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .9; } 100% { transform: translateY(-115vh); opacity: 0; } }
+  .aviso { position: absolute; bottom: 3%; left: 0; right: 0; text-align: center; font-size: 11px; opacity: .6; z-index: 4; padding: 0 8%; }
+  .tag { position: absolute; top: 14px; right: 14px; z-index: 6; font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 99px; background: rgba(0,0,0,.45); }
+  /* celular: vídeo ocupa a tela inteira, cards respeitam a área segura */
+  @media (max-width: 699px) {
+    body { place-items: stretch; }
+    .tela { width: 100vw; height: 100dvh; aspect-ratio: auto; max-height: none; border-radius: 0; }
+    .painel { padding: 0 4.5% calc(12% + env(safe-area-inset-bottom)); }
+    .card { padding: 18px 16px; border-radius: 20px; }
+    .card h2 { font-size: clamp(18px, 5.2vw, 21px); }
+    .card input { font-size: 16px; }
+    .btn { min-height: 52px; font-size: clamp(16px, 4.4vw, 17px); }
+    .legenda { bottom: calc(12% + env(safe-area-inset-bottom)); left: 5%; right: 5%; }
+  }
+  .card h2, .btn, .card input { font-family: "Montserrat", system-ui, sans-serif; }
+  @media (prefers-reduced-motion: reduce) { .img.on { animation: none; } .cta, .play::before, .play i, .capa .fundo, .poeira span { animation: none; } }
+</style>
+</head>
+<body>
+<div class="tela" id="tela">
+  <div id="imgs"></div>
+  <div class="sombra"></div>
+  <div class="barra"><i id="prog"></i></div>
+  <span class="tag" id="tag">protótipo</span>
+  <div class="legenda" id="leg" aria-live="polite"></div>
+  <div class="aviso" id="aviso">Conteúdo educativo. Não substitui avaliação médica.</div>
+
+  <div class="painel" id="pNome">
+    <form class="card" id="fNome">
+      <h2>Qual é o seu nome?</h2>
+      <input id="nome" maxlength="24" autocomplete="given-name" placeholder="Digite seu primeiro nome" aria-label="Seu primeiro nome">
+      <button class="btn" type="submit">Continuar</button>
+    </form>
+  </div>
+  <div class="painel" id="pPerg"><div class="card"><h2 id="pTit"></h2><div id="pOps"></div></div></div>
+  <div class="painel" id="pCta"><div class="card"><h2 id="cTit"></h2><a class="btn cta" id="cBtn" target="_top"></a></div></div>
+
+  <div class="capa" id="capa" role="button" aria-label="Assistir ao vídeo">
+    <div class="fundo" id="capaFundo"></div>
+    <div class="poeira" id="poeira"></div>
+    <span class="selo">✦ uma mensagem para você ✦</span>
+    <div class="play"><i></i></div>
+    <h1 id="capaTit">Toque para assistir</h1>
+    <p>toque para começar · o vídeo responde a você</p>
+    <span class="som"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>ative o som</span>
+  </div>
+</div>
+
+<script src="cenas.js"></script>
+<script>
+const V = window.VSL, $ = (id) => document.getElementById(id);
+const sem = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+const NOMES = new Map(V.nomes.map((n) => [sem(n), n]));
+let nome = "", nomeAudio = null, cena = null, audio = new Audio(), raf = 0;
+const totalCenas = 4; let feitas = 0;
+
+document.title = V.produto || "Vídeo";
+$("capaFundo").style.backgroundImage = `url(${V.capa})`;
+for (let i = 0; i < 18; i++) { const s = document.createElement("span"); s.style.left = (i * 37 % 100) + "%"; s.style.animationDuration = (7 + (i * 13 % 7)) + "s"; s.style.animationDelay = (-(i * 1.7) % 9) + "s"; s.style.transform = `scale(${0.6 + (i % 4) * 0.25})`; $("poeira").appendChild(s); }
+if (V.capaTexto) $("capaTit").textContent = V.capaTexto;
+if ("aviso" in V) V.aviso ? ($("aviso").textContent = V.aviso) : $("aviso").remove();
+if (V.tag === false) $("tag").remove();
+const raiz = document.documentElement.style;
+if (V.destaque) raiz.setProperty("--amarelo", V.destaque);
+if (V.botaoCor) raiz.setProperty("--verde", V.botaoCor);
+if (V.botaoTexto) raiz.setProperty("--btxt", V.botaoTexto);
+let musica = null;
+if (V.musica) { musica = new Audio(V.musica.src); musica.loop = true; musica.volume = V.musica.volume ?? 0.2; }
+$("capa").onclick = () => { $("capa").remove(); if (musica) musica.play().catch(() => {}); toca(V.inicio); };
+
+// ---------- imagens ----------
+function imagens(lista, dur) {
+  const box = $("imgs"); box.innerHTML = "";
+  const cada = dur / lista.length;
+  lista.forEach((src, i) => {
+    const d = document.createElement("div");
+    d.className = "img" + (i % 2 ? " alt" : "");
+    d.style.backgroundImage = `url(img/${src}.jpg)`;
+    d.style.setProperty("--dur", (cada + 1.2) + "s");
+    box.appendChild(d);
+    setTimeout(() => { box.querySelectorAll(".img.on").forEach((x) => x !== d && setTimeout(() => x.classList.remove("on"), 900)); d.classList.add("on"); }, i * cada * 1000);
+  });
+}
+
+// ---------- legenda palavra por palavra ----------
+function montaLegenda(palavras) {
+  const leg = $("leg"); leg.innerHTML = "";
+  palavras.forEach((p) => { const s = document.createElement("span"); s.textContent = p.w + " "; if (p.nome) s.className = "nm"; leg.appendChild(s); p.el = s; });
+}
+function mostraTrecho(palavras, t) {
+  // mostra só o trecho (até ~7 palavras) em que a fala está
+  let i = palavras.findIndex((p) => t < p.f); if (i < 0) i = palavras.length - 1;
+  const ini = Math.floor(i / 7) * 7;
+  palavras.forEach((p, k) => {
+    p.el.style.display = k >= ini && k < ini + 7 ? "" : "none";
+    p.el.classList.toggle("dita", t >= p.i);
+    p.el.classList.toggle("agora", t >= p.i && t < p.f && !p.nome);
+  });
+}
+
+// ---------- tocar uma cena ----------
+async function toca(id) {
+  cena = V.cenas[id]; cancelAnimationFrame(raf);
+  const temNome = cena.nome && nome;
+  let palavras = [];
+  let offset = 0;
+  // 1) nome (se houver áudio dele)
+  const partes = [];
+  if (temNome) {
+    palavras.push({ w: nome + ",", i: 0, f: 0.6, nome: true });
+    if (nomeAudio) { partes.push({ src: nomeAudio }); offset = await duracao(nomeAudio); palavras[0].f = offset; }
+  }
+  // 2) a fala da cena
+  const tempos = await fetch(`audio/${id}.json`).then((r) => r.ok ? r.json() : null).catch(() => null);
+  if (tempos) {
+    partes.push({ src: `audio/${id}.mp3` });
+    tempos.forEach(([w, i, f]) => palavras.push({ w, i: i + offset, f: f + offset }));
+  } else {
+    // sem áudio gerado ainda: voz do navegador (só para ver o protótipo)
+    return falaNavegador(id, temNome);
+  }
+  const total = palavras[palavras.length - 1].f + 0.3;
+  montaLegenda(palavras); imagens(cena.imgs, total);
+  let t0 = null;
+  const passo = () => {
+    const t = t0 == null ? 0 : (performance.now() - t0) / 1000;
+    mostraTrecho(palavras, t); raf = requestAnimationFrame(passo);
+  };
+  for (const [k, p] of partes.entries()) {
+    audio.src = p.src; await audio.play().catch(() => {});
+    if (k === 0) { t0 = performance.now(); passo(); }
+    await new Promise((r) => (audio.onended = r));
+  }
+  cancelAnimationFrame(raf); mostraTrecho(palavras, 1e9);
+  depois();
+}
+function duracao(src) { return new Promise((r) => { const a = new Audio(src); a.onloadedmetadata = () => r(a.duration); a.onerror = () => r(0); }); }
+
+function falaNavegador(id, temNome) {
+  const txt = (temNome ? nome + ", " : "") + cena.texto;
+  const ws = txt.split(/\s+/); let pos = 0;
+  const palavras = ws.map((w, k) => { const p = { w, i: k, f: k + 1, c: pos, nome: temNome && k === 0 }; pos += w.length + 1; return p; });
+  montaLegenda(palavras); imagens(cena.imgs, txt.length * 0.065);
+  const u = new SpeechSynthesisUtterance(txt); u.lang = "pt-BR"; u.rate = 1.05;
+  const voz = speechSynthesis.getVoices().find((v) => v.lang === "pt-BR"); if (voz) u.voice = voz;
+  u.onboundary = (e) => { const k = palavras.findLastIndex((p) => p.c <= e.charIndex); mostraTrecho(palavras, k + 0.5); };
+  u.onend = () => { mostraTrecho(palavras, 1e9); depois(); };
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+
+// ---------- o que vem depois ----------
+function progresso() { feitas++; $("prog").style.width = Math.min(100, feitas / totalCenas * 100) + "%"; }
+function depois() {
+  progresso();
+  const d = cena.depois;
+  if (d.tipo === "seguir") return toca(d.prox);
+  $("leg").innerHTML = "";
+  if (d.tipo === "nome") { $("pNome").classList.add("on"); setTimeout(() => $("nome").focus(), 350); $("fNome").onsubmit = (e) => { e.preventDefault(); escolheNome(d.prox); }; return; }
+  if (d.tipo === "pergunta") {
+    $("pTit").textContent = d.titulo; $("pOps").innerHTML = "";
+    d.opcoes.forEach((o) => { const b = document.createElement("button"); b.className = "opc"; b.textContent = o.txt; b.onclick = () => { $("pPerg").classList.remove("on"); $("leg").innerHTML = ""; toca(o.prox); }; $("pOps").appendChild(b); });
+    $("pPerg").classList.add("on"); return;
+  }
+  if (d.tipo === "cta") {
+    $("cTit").textContent = d.titulo ? (nome ? d.titulo.replace("{nome}", nome) : d.titulo.replace("{nome}, ", "").replace(/^./, (c) => c.toUpperCase())) : (nome ? `${nome}, seu plano está pronto` : "Seu plano está pronto");
+    const url = new URL(V.checkout); new URLSearchParams(location.search).forEach((v, k) => url.searchParams.set(k, v));
+    $("cBtn").href = url.toString(); $("cBtn").textContent = d.botao; $("pCta").classList.add("on");
+  }
+}
+function escolheNome(prox) {
+  const bruto = $("nome").value.trim().split(/\s+/)[0] || "";
+  nome = bruto ? bruto[0].toUpperCase() + bruto.slice(1).toLowerCase() : "";
+  const conhecido = NOMES.get(sem(nome));
+  nomeAudio = conhecido ? `audio/nomes/${sem(conhecido)}.mp3` : null;
+  if (conhecido) nome = conhecido;
+  $("pNome").classList.remove("on"); $("leg").innerHTML = "";
+  toca(prox);
+}
+speechSynthesis.getVoices();
+</script>
+</body>
+</html>
