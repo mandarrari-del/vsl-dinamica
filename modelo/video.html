@@ -218,7 +218,7 @@ function falaNavegador(id, temNome) {
 function progresso() { feitas++; $("prog").style.width = Math.min(100, feitas / totalCenas * 100) + "%"; }
 function depois() {
   progresso();
-  const d = cena.depois;
+  let d = cena.depois;
   if (d.tipo === "seguir") return toca(d.prox);
   $("leg").innerHTML = "";
   if (d.tipo === "nome") { $("pNome").classList.add("on"); setTimeout(() => $("nome").focus(), 350); $("fNome").onsubmit = (e) => { e.preventDefault(); escolheNome(d.prox); }; return; }
@@ -227,6 +227,9 @@ function depois() {
     d.opcoes.forEach((o) => { const b = document.createElement("button"); b.className = "opc"; b.textContent = o.txt; b.onclick = () => { $("pPerg").classList.remove("on"); $("leg").innerHTML = ""; toca(o.prox); }; $("pOps").appendChild(b); });
     $("pPerg").classList.add("on"); return;
   }
+  if (d.tipo === "pagamento" && window.abrePagamento) return window.abrePagamento(d, nome);
+  if (d.tipo === "dados" && window.abreDados) return window.abreDados(d.metodo);
+  if (d.tipo === "pagamento") d = { tipo: "cta", botao: d.botao || "Quero garantir minha vaga", titulo: d.titulo };
   if (d.tipo === "cta") {
     $("cTit").textContent = d.titulo ? (nome ? d.titulo.replace("{nome}", nome) : d.titulo.replace("{nome}, ", "").replace(/^./, (c) => c.toUpperCase())) : (nome ? `${nome}, seu plano está pronto` : "Seu plano está pronto");
     const url = new URL(V.checkout); new URLSearchParams(location.search).forEach((v, k) => url.searchParams.set(k, v));
@@ -243,6 +246,8 @@ function escolheNome(prox) {
   toca(prox);
 }
 speechSynthesis.getVoices();
+window.tocaCena = (id) => toca(id);
 </script>
+<script src="pagamento.js"></script>
 </body>
 </html>

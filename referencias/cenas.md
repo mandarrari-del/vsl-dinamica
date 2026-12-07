@@ -28,7 +28,8 @@ window.VSL = {
 ```
 
 - `nome: true` → antes da fala da cena toca `audio/nomes/<nome-sem-acento>.mp3` ("Carla,") e a legenda mostra o nome. Por isso o texto dessa cena começa em minúscula.
-- `depois.tipo`: `nome` (campo para digitar), `pergunta` (botões que ramificam), `seguir` (vai sozinho para `prox`), `cta` (cartão final com botão de compra).
+- `depois.tipo`: `nome` (campo para digitar), `pergunta` (botões que ramificam), `seguir` (vai sozinho para `prox`), `pagamento` (escolha Pix/cartão/boleto pela API da Naut), `dados` (abre o formulário de `metodo`, usado nas cenas `pag_*`), `cta` (cartão final com botão de link).
+- Bloco `pagamento: { api, produto, valor, metodos, parcelas, obrigado }`: ver `referencias/pagamento-naut.md`.
 - Imagens: `img/<id>.jpg`, trocam igualmente ao longo da fala com zoom lento.
 - Escreva números por extenso no texto ("vinte e um dias") para a voz ler natural.
 - Cenas novas podem ramificar mais (uma pergunta dentro de um caminho), mas cada caminho deve continuar com ~30–45 s.

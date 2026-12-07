@@ -10,6 +10,16 @@ window.VSL = {
   destaque: "#f5cf6b",
   botaoCor: "linear-gradient(135deg, #c9962b, #f5cf6b)",
   botaoTexto: "#1a1205",
+  // Pagamento dentro do vídeo pela API da Naut (precisa do servidor/servidor.mjs rodando).
+  // Sem o servidor, o vídeo cai no link "checkout" acima.
+  pagamento: {
+    api: "/api",
+    produto: "Frequência da Abundância",
+    valor: 4700,                       // só para mostrar; quem cobra é o servidor (NAUT_VALOR no .env)
+    metodos: ["pix", "credit_card", "boleto"],
+    parcelas: 12,
+    obrigado: "",                      // opcional: página de obrigado depois do pagamento confirmado
+  },
   aviso: "",
   tag: false,
   cenas: {
@@ -49,9 +59,28 @@ window.VSL = {
     },
     final: {
       nome: true,
-      texto: "são vinte e um dias treinando sua mente na frequência da abundância. Uma meditação e um exercício por dia. Toque no botão e comece sua manifestação.",
+      texto: "são vinte e um dias treinando sua mente na frequência da abundância. Uma meditação e um exercício por dia. Agora me diz: como você prefere pagar?",
       imgs: ["final-1", "final-2", "final-3"],
-      depois: { tipo: "cta", botao: "Quero entrar na frequência", titulo: "{nome}, sua manifestação começa hoje" },
+      depois: { tipo: "pagamento", titulo: "{nome}, como você prefere pagar?", botao: "Quero entrar na frequência" },
+    },
+    // A voz comenta a forma escolhida e abre o formulário daquela forma
+    pag_pix: {
+      nome: true,
+      texto: "ótima escolha. Com o Pix, seu acesso chega no seu e-mail assim que o pagamento cair. Preencha seus dados e copie o código.",
+      imgs: ["dinheiro-3", "final-2"],
+      depois: { tipo: "dados", metodo: "pix" },
+    },
+    pag_credit_card: {
+      nome: true,
+      texto: "perfeito. No cartão você pode parcelar e o acesso é liberado na hora da aprovação. Preencha seus dados abaixo.",
+      imgs: ["dinheiro-1", "final-1"],
+      depois: { tipo: "dados", metodo: "credit_card" },
+    },
+    pag_boleto: {
+      nome: true,
+      texto: "combinado. O boleto é gerado agora e, depois que o banco confirmar, o seu acesso chega no e-mail. Preencha seus dados abaixo.",
+      imgs: ["paz-1", "final-3"],
+      depois: { tipo: "dados", metodo: "boleto" },
     },
   },
   nomes: ["Ana", "Maria", "Juliana", "Fernanda", "Camila", "Amanda", "Bruna", "Jéssica", "Letícia", "Mariana",
