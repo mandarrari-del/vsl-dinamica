@@ -1,4 +1,4 @@
-# VSL Interativa · skill /vsl-interativa
+# VSL Dinâmica · skill /vsl-dinamica
 
 Vídeo de vendas que **conversa com a pessoa**: ela digita o nome e a narração fala o nome dela, o vídeo faz uma pergunta com botões e segue por caminhos diferentes conforme a resposta, e **no fim a pessoa escolhe como quer pagar (Pix, cartão ou boleto) e paga ali dentro do vídeo**, pela API da Naut. Sem servidor, vira um botão para o checkout levando as UTMs.
 
@@ -20,8 +20,8 @@ As mais novas ficam em cima. Histórico completo em [NOVIDADES.md](NOVIDADES.md)
 
 ## Instalar (Claude Code)
 
-1. `git clone https://github.com/mandarrari-del/vsl-interativa ~/.claude/skills/vsl-interativa` (ou **Code → Download ZIP** e coloque a pasta, com o nome `vsl-interativa`, em `~/.claude/skills/`).
-2. Abra o Claude Code e digite `/vsl-interativa`, ou peça "faz uma VSL interativa para o meu produto".
+1. `git clone https://github.com/mandarrari-del/vsl-dinamica ~/.claude/skills/vsl-dinamica` (ou **Code → Download ZIP** e coloque a pasta, com o nome `vsl-dinamica`, em `~/.claude/skills/`).
+2. Abra o Claude Code e digite `/vsl-dinamica`, ou peça "faz uma VSL interativa para o meu produto".
 
 Precisa de: Claude Code, Python 3, ffmpeg, uma conta na ElevenLabs e, para o pagamento dentro do vídeo, Node 18+ e uma conta na Naut (navenaut.com). As chaves ficam num arquivo `.env` na pasta do seu projeto, nunca no site.
 
@@ -32,7 +32,7 @@ bash scripts/novo.sh ~/meu-projeto piano      # cria o projeto e a música (pian
 # edite ~/meu-projeto/cenas.js e coloque as imagens em img/
 cd ~/meu-projeto && echo "ELEVENLABS_API_KEY=sua_chave" > .env
 python3 gerar-voz.py --contar && python3 gerar-voz.py
-bash ~/.claude/skills/vsl-interativa/scripts/testar.sh ~/meu-projeto
+bash ~/.claude/skills/vsl-dinamica/scripts/testar.sh ~/meu-projeto
 # pagamento pela Naut: preencha NAUT_* no .env (modelo em .env.exemplo) e rode
 node servidor/servidor.mjs
 ```

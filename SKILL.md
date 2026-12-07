@@ -1,9 +1,9 @@
 ---
-name: vsl-interativa
-description: Cria uma VSL interativa (vídeo de vendas que conversa com a pessoa) - a pessoa digita o nome e a narração fala o nome dela, o vídeo faz uma pergunta com botões e segue por caminhos diferentes conforme a resposta, e termina com a pessoa escolhendo a forma de pagamento (Pix, cartão ou boleto) e pagando ali mesmo pela API da Naut, ou num botão de checkout levando as UTMs. Faz a copy curta (~30 s por caminho) com os copywriters, as imagens em Ken Burns, a voz natural da ElevenLabs com legenda palavra por palavra, a música de fundo sintetizada sem direito autoral (piano "lei da atração", mística 432 Hz ou 528 Hz), a capa com play animado e a página de vendas com o vídeo dentro. Ative em "vsl interativa", "vídeo que fala o nome", "vídeo com perguntas", "vídeo de vendas interativo", "vsl que ramifica", "/vsl-interativa".
+name: vsl-dinamica
+description: Cria uma VSL interativa (vídeo de vendas que conversa com a pessoa) - a pessoa digita o nome e a narração fala o nome dela, o vídeo faz uma pergunta com botões e segue por caminhos diferentes conforme a resposta, e termina com a pessoa escolhendo a forma de pagamento (Pix, cartão ou boleto) e pagando ali mesmo pela API da Naut, ou num botão de checkout levando as UTMs. Faz a copy curta (~30 s por caminho) com os copywriters, as imagens em Ken Burns, a voz natural da ElevenLabs com legenda palavra por palavra, a música de fundo sintetizada sem direito autoral (piano "lei da atração", mística 432 Hz ou 528 Hz), a capa com play animado e a página de vendas com o vídeo dentro. Ative em "vsl dinâmica", "vsl dinamica", "vsl interativa", "vídeo que fala o nome", "vídeo com perguntas", "vídeo de vendas interativo", "vsl que ramifica", "/vsl-dinamica".
 ---
 
-# VSL interativa
+# VSL Dinâmica
 
 Um vídeo feito em HTML (não é MP4): imagens com movimento + voz + legenda + música, e no meio **cartões de clique** (nome, pergunta, continuar, comprar). Funciona em qualquer hospedagem estática e dentro de uma página de vendas.
 
@@ -36,7 +36,7 @@ Formato fixo, detalhe em `referencias/copy.md`:
 
 ### 3. Montar o projeto
 ```bash
-bash ~/.claude/skills/vsl-interativa/scripts/novo.sh ~/Desktop/Mesa/<projeto> piano
+bash ~/.claude/skills/vsl-dinamica/scripts/novo.sh ~/Desktop/Mesa/<projeto> piano
 ```
 Edite `cenas.js` (formato em `referencias/cenas.md`). Imagens: 2–3 por cena, verticais, em `img/<nome>.jpg` (~1080 px de largura, jpg). Pinterest só para protótipo; para anunciar, imagem gerada por IA ou licenciada.
 
@@ -53,7 +53,7 @@ Chave em `.env` na pasta do projeto (`ELEVENLABS_API_KEY=...`) ou variável de a
 
 ### 6. Testar
 ```bash
-bash ~/.claude/skills/vsl-interativa/scripts/testar.sh <projeto>
+bash ~/.claude/skills/vsl-dinamica/scripts/testar.sh <projeto>
 ```
 No Chrome, percorra **cada caminho**: capa → abertura → digita um nome da lista → pergunta → cada alternativa → final → botão abre o checkout com as UTMs. Para celular, injete um iframe 390×844 (o resize da janela não muda o viewport). Detalhes em `referencias/testes.md`.
 

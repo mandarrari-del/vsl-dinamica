@@ -30,5 +30,5 @@ final (voz) → cartão "como você prefere pagar?" → toca em Pix
 - Cartão passa pelo seu servidor até a Naut: só com **HTTPS**, nunca registrar o corpo da requisição em log. Se não quiser lidar com isso, use `metodos: ["pix", "boleto"]` e deixe cartão pelo checkout hospedado.
 - Cada envio tem um id próprio (`requestId`): repetir o mesmo envio não cobra duas vezes.
 - Limite de 8 tentativas por IP a cada 10 min. Arquivos ocultos, scripts e a pasta `servidor/` não são servidos.
-- UTMs do anúncio vão em `metadata` da cobrança (e voltam no webhook) junto com `origem: "vsl-interativa"`.
+- UTMs do anúncio vão em `metadata` da cobrança (e voltam no webhook) junto com `origem: "vsl-dinamica"`.
 - Se a API falhar, o formulário mostra o link do checkout hospedado (`checkout` no `cenas.js`).

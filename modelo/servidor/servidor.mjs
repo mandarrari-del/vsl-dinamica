@@ -51,7 +51,7 @@ async function pagar(req, res) {
   const corpo = {
     paymentMethod: metodo, amount: VALOR,
     customerData: { name: String(c.nome).slice(0, 120), email: String(c.email).slice(0, 160), document: String(c.documento).replace(/\D/g, "") },
-    metadata: { ref, origem: "vsl-interativa", ...utm },
+    metadata: { ref, origem: "vsl-dinamica", ...utm },
     // um id por tentativa: repetir o mesmo envio não cobra duas vezes, mas tentar outro cartão gera cobrança nova
     requestId: ref + "-" + (String(c.tentativa || "").replace(/[^a-zA-Z0-9]/g, "").slice(0, 32) || crypto.randomUUID()),
   };
