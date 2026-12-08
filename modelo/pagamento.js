@@ -1,6 +1,8 @@
 // Pagamento dentro do vídeo (API da Naut via o seu servidor: servidor/servidor.mjs).
 // A página NUNCA vê a chave secreta: ela só conversa com /api/* do seu próprio domínio.
 // Configuração no cenas.js:  pagamento: { api: "/api", valor: 4700, metodos: ["pix","credit_card","boleto"], parcelas: 12 }
+// API /v1 da Naut (docs.navenaut.com): Pix e boleto saem do servidor; o cartão vira token no navegador pelo SDK oficial
+// (precisa da chave publicável NAUT_PUBLISHABLE_KEY no .env). Sem ela, o cartão abre o checkout da Naut (V.checkout).
 (() => {
   const V = window.VSL, P = V.pagamento || {}, API = P.api || "/api";
   const $ = (id) => document.getElementById(id);
@@ -13,7 +15,13 @@
     credit_card: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></svg>',
     boleto: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5v14M7 5v14M10 5v14M14 5v14M16 5v14M20 5v14"/></svg>',
   };
-  let metodo = null, nomeVideo = "", ref = "", vigia = 0;
+  let metodo = null, nomeVideo = "", ref = "", vigia = 0, cfg = {}, sdk = null;
+  const SDK = { src: "https://assets.navenaut.com/sdk/card/v1.1.0/naut.js", integrity: "sha384-aB4l2KiBxEvNbnU6GOR5VMY4FKyl83lW37zxQDzXv1xXZ4TGXtIpCVdjnUKQZ1qg" };
+  const carregaSdk = () => sdk || (sdk = new Promise((ok, erro) => {
+    const s = document.createElement("script"); s.src = SDK.src; s.integrity = SDK.integrity; s.crossOrigin = "anonymous";
+    s.onload = () => ok(window.Naut.init({ publishableKey: cfg.pk })); s.onerror = () => { sdk = null; erro(new Error("sdk")); };
+    document.head.appendChild(s);
+  }));
 
   const html = `
   <div class="painel" id="pPag"><div class="card">
@@ -24,6 +32,7 @@
     <h2 id="dTit"></h2>
     <label>Nome completo<input id="dNome" autocomplete="name" required minlength="3"></label>
     <label>E-mail (o acesso chega nele)<input id="dEmail" type="email" autocomplete="email" inputmode="email" required></label>
+    <label>Celular com DDD<input id="dFone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="15" placeholder="(11) 90000-0000" required></label>
     <label>CPF<input id="dDoc" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000.000.000-00" required></label>
     <div id="dCartao" hidden>
       <label>Número do cartão<input id="cNum" inputmode="numeric" autocomplete="cc-number" maxlength="23"></label>
@@ -64,7 +73,6 @@
   document.head.appendChild(css);
 
   const fecha = () => ["pPag", "pDados", "pRes"].forEach((id) => $(id).classList.remove("on"));
-  const utms = () => Object.fromEntries([...new URLSearchParams(location.search)].filter(([k]) => /^(utm_|fbclid|gclid|ttclid|src|sck)/.test(k)));
   const linkCheckout = () => { const u = new URL(V.checkout); new URLSearchParams(location.search).forEach((v, k) => u.searchParams.set(k, v)); return u.toString(); };
 
   // ---------- 1. escolher a forma de pagamento ----------
@@ -79,6 +87,8 @@
       b.className = "pg-met"; b.type = "button";
       b.innerHTML = `${ICONE[m]}<span>${NOMES[m]}<small>${DICA[m]}</small></span>`;
       b.onclick = () => {
+        // cartão sem chave publicável: vai para o checkout da Naut (com as UTMs)
+        if (m === "credit_card" && !cfg.cartao && V.checkout) { window.top.location.href = linkCheckout(); return; }
         // se existir a cena "pag_<metodo>" no cenas.js, a voz comenta a escolha antes do formulário
         if (V.cenas["pag_" + m] && window.tocaCena) { metodo = m; fecha(); if (window.onPagamento) window.onPagamento("metodo", m); window.tocaCena("pag_" + m); }
         else escolhe(m);
@@ -102,23 +112,21 @@
     if (window.onPagamento) window.onPagamento("metodo", m);
   }
   window.abreDados = (m) => escolhe(m || metodo);
-  // sem o servidor (ex.: hospedagem só estática), o final vira o botão de link do checkout
-  fetch(`${API}/status?id=teste`).then((r) => r.json()).catch(() => { delete window.abrePagamento; delete window.abreDados; });
+  // sem o servidor configurado (ex.: hospedagem só estática), o final vira o botão de link do checkout
+  fetch(`${API}/config`).then((r) => r.json()).then((c) => { cfg = c; if (!c.ok) throw 0; }).catch(() => { delete window.abrePagamento; delete window.abreDados; });
+  $("dFone").oninput = (e) => { const d = so(e.target.value).slice(0, 11); e.target.value = d.length > 10 ? d.replace(/(\d{2})(\d{5})(\d{0,4})/, "($1) $2-$3") : d.replace(/(\d{2})(\d{4})(\d{0,4})/, "($1) $2-$3").replace(/[-( )]+$/, ""); };
   $("pgVolta").onclick = () => { fecha(); $("pPag").classList.add("on"); };
   $("dDoc").oninput = (e) => { const d = so(e.target.value).slice(0, 11); e.target.value = d.replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2"); };
   $("cNum").oninput = (e) => { e.target.value = so(e.target.value).slice(0, 19).replace(/(\d{4})(?=\d)/g, "$1 "); };
   $("cVal").oninput = (e) => { const d = so(e.target.value).slice(0, 4); e.target.value = d.length > 2 ? d.slice(0, 2) + "/" + d.slice(2) : d; };
 
-  async function carregaParcelas() {
+  function carregaParcelas() {
     const sel = $("cParc");
     if (sel.options.length) return;
-    sel.innerHTML = `<option value="1">1x de ${P.valor ? brl(P.valor) : "—"} (à vista)</option>`;
-    try {
-      const r = await fetch(`${API}/parcelas`).then((x) => x.json());
-      if (!r.ok) return;
-      sel.innerHTML = r.parcelas.filter((p) => p.installments <= (P.parcelas || 12)).map((p) =>
-        `<option value="${p.installments}">${p.installments}x de ${brl(p.installmentAmount)}${p.interestAmount ? ` (total ${brl(p.chargedAmount)})` : " sem juros"}</option>`).join("");
-    } catch {}
+    // a API /v1 não devolve a tabela de parcelas de cobrança avulsa: o banco mostra o valor da parcela (juros do comprador)
+    const max = Math.min(P.parcelas || 12, cfg.parcelas || 12);
+    sel.innerHTML = Array.from({ length: max }, (_, i) => i + 1).map((n) =>
+      `<option value="${n}">${n === 1 ? `1x de ${P.valor ? brl(P.valor) : "—"} (à vista)` : `${n}x (com acréscimo do parcelamento)`}</option>`).join("");
   }
 
   function cpfValido(c) {
@@ -130,15 +138,25 @@
   $("fDados").onsubmit = async (e) => {
     e.preventDefault();
     const erro = (t) => { $("dErro").textContent = t; };
-    const corpo = { metodo, ref, tentativa: Math.random().toString(36).slice(2) + Date.now().toString(36), nome: $("dNome").value.trim(), email: $("dEmail").value.trim(), documento: so($("dDoc").value), utm: utms() };
+    const corpo = { metodo, ref, tentativa: Math.random().toString(36).slice(2) + Date.now().toString(36), nome: $("dNome").value.trim(), email: $("dEmail").value.trim(), telefone: so($("dFone").value), documento: so($("dDoc").value) };
     if (corpo.nome.split(/\s+/).length < 2) return erro("Digite seu nome completo.");
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(corpo.email)) return erro("Confira o seu e-mail.");
+    if (corpo.telefone.length < 10) return erro("Confira o seu celular com DDD.");
     if (!cpfValido(corpo.documento)) return erro("Confira o seu CPF.");
     if (metodo === "credit_card") {
-      const [mm, aa] = $("cVal").value.split("/");
-      corpo.cartao = { number: so($("cNum").value), holderName: $("cTitular").value.trim(), expiryMonth: mm, expiryYear: aa, cvv: so($("cCvv").value) };
+      const exp = $("cVal").value, cvv = so($("cCvv").value), num = so($("cNum").value), titular = $("cTitular").value.trim();
+      if (num.length < 13 || exp.length < 5 || cvv.length < 3 || titular.length < 2) return erro("Confira os dados do cartão.");
       corpo.parcelas = +$("cParc").value || 1;
-      if (corpo.cartao.number.length < 13 || !mm || !aa || corpo.cartao.cvv.length < 3 || corpo.cartao.holderName.length < 2) return erro("Confira os dados do cartão.");
+      $("dBtn").disabled = true;
+      try {
+        // número, validade, CVV e titular viram token aqui no navegador; o seu servidor só recebe o token e a bandeira
+        const naut = await carregaSdk();
+        const t = await naut.card.tokenize({ number: num, holder: titular, exp, cvv });
+        corpo.cartao = { token: t.token, brand: t.brand };
+      } catch (err) {
+        $("dBtn").disabled = false;
+        return erro(err && err.code === "card_refused" ? "Confira número, validade e código de segurança." : "Não deu para validar o cartão agora. Tente de novo ou pague com Pix.");
+      }
     }
     $("dBtn").disabled = true; erro("");
     try {
@@ -159,14 +177,12 @@
     if (r.status === "failed") { c.innerHTML = `<h2>Pagamento não aprovado</h2><p>${r.mensagem || "O banco recusou. Tente outro cartão ou pague com Pix."}</p><button class="btn" id="rTenta">Tentar de novo</button>`; $("rTenta").onclick = () => { fecha(); $("pPag").classList.add("on"); }; fecha(); $("pRes").classList.add("on"); return; }
     if (r.metodo === "pix") {
       c.innerHTML = `<h2>Seu Pix está pronto</h2>
-        ${r.pix.qrBase64 ? `<img class="pg-qr" alt="QR Code do Pix" src="${r.pix.qrBase64.startsWith("data:") ? r.pix.qrBase64 : "data:image/png;base64," + r.pix.qrBase64}">` : ""}
+        ${r.pix.qr ? `<img class="pg-qr" alt="QR Code do Pix" src="${r.pix.qr}">` : ""}
         <p style="font-size:13px;margin:0 0 6px">Copie o código e cole no app do seu banco, na opção <b style="font-weight:500">Pix Copia e Cola</b>:</p>
         <textarea class="pg-codigo" id="rCod" readonly>${r.pix.codigo || ""}</textarea>
         <button class="btn cta" id="rCopia">Copiar código Pix</button>
-        <div class="pg-espera"><i></i>Aguardando o pagamento…</div>
-        ${r.teste ? '<button class="btn" id="rSimula" style="background:rgba(255,255,255,.15)">Simular pagamento (modo teste)</button>' : ""}`;
+        <div class="pg-espera"><i></i>Aguardando o pagamento…</div>`;
       $("rCopia").onclick = async () => { try { await navigator.clipboard.writeText($("rCod").value); } catch { $("rCod").select(); document.execCommand("copy"); } $("rCopia").textContent = "Código copiado ✓"; };
-      if (r.teste) $("rSimula").onclick = () => fetch(`${API}/simular`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: r.id }) });
     } else if (r.metodo === "boleto") {
       const b = r.boleto || {};
       c.innerHTML = `<h2>Seu boleto está pronto</h2>
@@ -187,7 +203,7 @@
     vigia = setInterval(async () => {
       if (Date.now() - inicio > 30 * 60 * 1000) return clearInterval(vigia);
       try {
-        const r = await fetch(`${API}/status?id=${encodeURIComponent(id)}&ref=${ref}`).then((x) => x.json());
+        const r = await fetch(`${API}/status?id=${encodeURIComponent(id)}`).then((x) => x.json());
         if (r.status === "completed") { clearInterval(vigia); sucesso(); }
         if (r.status === "failed") { clearInterval(vigia); mostraResultado({ status: "failed" }); }
       } catch {}

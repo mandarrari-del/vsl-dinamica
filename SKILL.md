@@ -16,7 +16,7 @@ O modelo vem preenchido com um exemplo completo de lei da atração ("Frequênci
 | `cenas.js` | O roteiro: capa, voz, música, cores, cenas, cliques e lista de nomes. **É o único arquivo que muda por projeto.** |
 | `index.html` | Página de vendas com o vídeo num iframe 9:16 (fundo céu/galáxia, dourado). Trocar textos, fundo e cores pelo nicho. |
 | `gerar-voz.py` | Gera a voz de cada cena e de cada nome na ElevenLabs, com tempo de cada palavra (legenda karaokê). |
-| `pagamento.js` + `servidor/servidor.mjs` | Pagamento dentro do vídeo pela API da Naut (Pix, cartão, boleto). A chave secreta fica só no servidor. |
+| `pagamento.js` + `servidor/servidor.mjs` | Pagamento dentro do vídeo pela API /v1 da Naut (Pix, cartão com token do SDK, boleto). A chave de API fica só no servidor. |
 | `.env.exemplo` | Chaves da ElevenLabs e da Naut, preço. Copiar para `.env`. |
 | `fonts/` | Montserrat (texto) + Cormorant (títulos finos/itálico), locais. |
 
@@ -58,7 +58,7 @@ bash ~/.claude/skills/vsl-dinamica/scripts/testar.sh <projeto>
 No Chrome, percorra **cada caminho**: capa → abertura → digita um nome da lista → pergunta → cada alternativa → final → botão abre o checkout com as UTMs. Para celular, injete um iframe 390×844 (o resize da janela não muda o viewport). Detalhes em `referencias/testes.md`.
 
 ### 7. Pagamento pela Naut
-Por padrão o final abre a escolha de pagamento (`depois: { tipo: "pagamento" }`). Ligue a API seguindo `referencias/pagamento-naut.md`: `.env` com as chaves e o preço, `node servidor/servidor.mjs`, webhook `transaction.paid` em `/api/webhook`, teste com chave `sk_test_` e o botão "Simular pagamento". Sem servidor, o vídeo cai no link `checkout`. Para só link, use `depois: { tipo: "cta" }`.
+Por padrão o final abre a escolha de pagamento (`depois: { tipo: "pagamento" }`). Ligue a API /v1 da Naut (docs.navenaut.com) seguindo `referencias/pagamento-naut.md`: `.env` com `NAUT_API_KEY` (`naut_test_`), `NAUT_PRODUCT_REF` e, para o cartão dentro do vídeo, `NAUT_PUBLISHABLE_KEY`; `node servidor/servidor.mjs`; webhook `sale.paid` cadastrado no painel apontando para `/api/webhook`. No sandbox não dá para marcar Pix como pago: teste o cartão com os cartões de teste e use o reenvio de webhook do painel. Sem servidor, o vídeo cai no link `checkout`. Para só link, use `depois: { tipo: "cta" }`.
 
 ### 8. Página de vendas
 `index.html` do modelo: headline + vídeo logo abaixo + CTA, dores (as mesmas da pergunta), método, como funciona, oferta, garantia de 7 dias, FAQ, rodapé com termos/privacidade/contato e aviso de que o resultado não é garantido. Seções sempre com cor e fundo, nunca bloco só de texto. Botões apontam para o checkout repassando as UTMs.
